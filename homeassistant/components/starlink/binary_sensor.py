@@ -54,6 +54,7 @@ BINARY_SENSORS = [
     StarlinkBinarySensorEntityDescription(
         key="update",
         device_class=BinarySensorDeviceClass.UPDATE,
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: data.alert.get("alert_install_pending"),
     ),
     StarlinkBinarySensorEntityDescription(

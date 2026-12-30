@@ -12,7 +12,7 @@
     'device_id': <DeviceEntry identifiers=[('starlink', 'ut00000000-00000000-000000aa')]>,
     'disabled_by': None,
     'domain': 'switch',
-    'entity_category': None,
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
     'entity_id': 'switch.starlink_sleep_schedule',
     'has_entity_name': True,
     'hidden_by': None,

@@ -78,6 +78,7 @@ SLEEP_SCHEDULE_SWITCH = StarlinkSwitchEntityDescription(
     key="sleep_schedule",
     translation_key="sleep_schedule",
     device_class=SwitchDeviceClass.SWITCH,
+    entity_category=EntityCategory.CONFIG,
     value_fn=lambda data: data.sleep[2] if data.sleep else None,
     turn_on_fn=lambda coordinator: coordinator.async_set_sleep_schedule_enabled(True),
     turn_off_fn=lambda coordinator: coordinator.async_set_sleep_schedule_enabled(False),

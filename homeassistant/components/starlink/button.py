@@ -53,7 +53,7 @@ BUTTONS = [
     StarlinkButtonEntityDescription(
         key="reboot",
         device_class=ButtonDeviceClass.RESTART,
-        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_category=EntityCategory.CONFIG,
         press_fn=lambda coordinator: coordinator.async_reboot_starlink(),
     )
 ]

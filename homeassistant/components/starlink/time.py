@@ -6,6 +6,7 @@ from datetime import UTC, time, tzinfo
 from typing import override
 
 from homeassistant.components.time import TimeEntity, TimeEntityDescription
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -86,6 +87,7 @@ TIMES = [
     StarlinkTimeEntityDescription(
         key="sleep_start",
         translation_key="sleep_start",
+        entity_category=EntityCategory.CONFIG,
         value_fn=lambda data, timezone: (
             _utc_minutes_to_time(data.sleep[0], timezone) if data.sleep else None
         ),
@@ -97,6 +99,7 @@ TIMES = [
     StarlinkTimeEntityDescription(
         key="sleep_end",
         translation_key="sleep_end",
+        entity_category=EntityCategory.CONFIG,
         value_fn=lambda data, timezone: (
             _utc_minutes_to_time(data.sleep[0] + data.sleep[1], timezone)
             if data.sleep

@@ -4,7 +4,7 @@ from homeassistant.const import Platform
 
 DOMAIN = "meteoalarm"
 
-PLATFORMS = [Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.EVENT]
 
 CONF_PROVINCE = "province"
 # The EMMA_ID areas containing a location's point, from async_update_geocodes()

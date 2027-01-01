@@ -12,6 +12,7 @@ from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.components.binary_sensor import DOMAIN as BINARY_SENSOR_DOMAIN
+from homeassistant.components.event import DOMAIN as EVENT_DOMAIN
 from homeassistant.components.meteoalarm.const import DOMAIN
 from homeassistant.components.meteoalarm.coordinator import (
     MIN_FETCH_INTERVAL,
@@ -121,19 +122,23 @@ async def test_get_warnings_updates_stale_data(
     mock_meteoalert: MagicMock,
     freezer: FrozenDateTimeFactory,
 ) -> None:
-    """Test stale warnings are updated first, as with the sensor disabled."""
+    """Test stale warnings are updated first, as with the entities disabled."""
     api = mock_meteoalert.return_value
     mock_config_entry.add_to_hass(hass)
-    entity_registry.async_get_or_create(
-        BINARY_SENSOR_DOMAIN,
-        DOMAIN,
-        mock_config_entry.entry_id,
-        config_entry=mock_config_entry,
-        disabled_by=er.RegistryEntryDisabler.USER,
-    )
+    for domain, unique_id in (
+        (BINARY_SENSOR_DOMAIN, mock_config_entry.entry_id),
+        (EVENT_DOMAIN, f"{mock_config_entry.entry_id}_warning"),
+    ):
+        entity_registry.async_get_or_create(
+            domain,
+            DOMAIN,
+            unique_id,
+            config_entry=mock_config_entry,
+            disabled_by=er.RegistryEntryDisabler.USER,
+        )
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
-    assert not hass.states.async_entity_ids(BINARY_SENSOR_DOMAIN)
+    assert not hass.states.async_entity_ids((BINARY_SENSOR_DOMAIN, EVENT_DOMAIN))
 
     api.async_get_alerts.reset_mock()
     api.async_get_alerts.return_value = [ALERT, RAIN_ALERT]

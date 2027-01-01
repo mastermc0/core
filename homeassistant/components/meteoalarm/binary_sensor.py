@@ -14,17 +14,16 @@ from homeassistant.const import CONF_COUNTRY, CONF_LANGUAGE, CONF_NAME
 from homeassistant.core import DOMAIN as HOMEASSISTANT_DOMAIN, HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import (
     AddConfigEntryEntitiesCallback,
     AddEntitiesCallback,
 )
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
 
-from .const import ATTRIBUTION, CONF_PROVINCE, DEFAULT_LANGUAGE, DEFAULT_NAME, DOMAIN
+from .const import CONF_PROVINCE, DEFAULT_LANGUAGE, DEFAULT_NAME, DOMAIN
 from .coordinator import MeteoAlarmConfigEntry, MeteoAlarmCoordinator
+from .entity import MeteoAlarmEntity
 
 PARALLEL_UPDATES = 0
 
@@ -106,28 +105,16 @@ async def async_setup_entry(
     async_add_entities([MeteoAlertBinarySensor(entry.runtime_data)])
 
 
-class MeteoAlertBinarySensor(
-    CoordinatorEntity[MeteoAlarmCoordinator], BinarySensorEntity
-):
+class MeteoAlertBinarySensor(MeteoAlarmEntity, BinarySensorEntity):
     """On while the region has a current alert, with its details as attributes."""
 
-    _attr_attribution = ATTRIBUTION
     _attr_device_class = BinarySensorDeviceClass.SAFETY
-    _attr_has_entity_name = True
     _attr_name = None
 
     def __init__(self, coordinator: MeteoAlarmCoordinator) -> None:
         """Initialize the MeteoAlarm binary sensor."""
         super().__init__(coordinator)
-        entry = coordinator.config_entry
-        self._attr_unique_id = entry.entry_id
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
-            manufacturer="MeteoAlarm",
-            entry_type=DeviceEntryType.SERVICE,
-            configuration_url="https://meteoalarm.org",
-        )
+        self._attr_unique_id = coordinator.config_entry.entry_id
 
     @property
     @override

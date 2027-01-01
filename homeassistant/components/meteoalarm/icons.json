@@ -1,4 +1,11 @@
 {
+  "entity": {
+    "event": {
+      "warning": {
+        "default": "mdi:weather-lightning-rainy"
+      }
+    }
+  },
   "services": {
     "get_warnings": {
       "service": "mdi:alert-outline"

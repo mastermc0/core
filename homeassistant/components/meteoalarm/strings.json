@@ -57,6 +57,22 @@
       }
     }
   },
+  "entity": {
+    "event": {
+      "warning": {
+        "name": "Warning",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ended": "Ended",
+              "issued": "Issued",
+              "updated": "Updated"
+            }
+          }
+        }
+      }
+    }
+  },
   "exceptions": {
     "fetch_areas_failed": {
       "message": "The MeteoAlarm areas can't be downloaded."

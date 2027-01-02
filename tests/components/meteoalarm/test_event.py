@@ -193,16 +193,26 @@ async def test_restart(
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """Test a warning issued during a restart fires, and a known one doesn't."""
+    get_alerts = mock_meteoalert.return_value.async_get_alerts
     await _setup(hass, mock_config_entry)
+    get_alerts.return_value = [ALERT, NEW_ALERT]
+    assert await _update(hass, freezer) == [("issued", "2")]
+    last_event = hass.states.get(ENTITY_ID)
     await hass.config_entries.async_unload(mock_config_entry.entry_id)
     await async_mock_restore_state_shutdown_restart(hass)
 
-    mock_meteoalert.return_value.async_get_alerts.return_value = [ALERT, NEW_ALERT]
+    get_alerts.return_value = [
+        ALERT,
+        NEW_ALERT,
+        NEW_ALERT | {"identifier": "3", "awareness_type": "3; Thunderstorm"},
+    ]
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get(ENTITY_ID).state == STATE_UNKNOWN
+    state = hass.states.get(ENTITY_ID)
+    assert state.state == last_event.state
+    assert state.attributes == last_event.attributes
 
-    assert await _update(hass, freezer) == [("issued", "2")]
+    assert await _update(hass, freezer) == [("issued", "3")]
 
 
 async def test_another_area_starts_again(
@@ -211,15 +221,15 @@ async def test_another_area_starts_again(
     mock_meteoalert: MagicMock,
     freezer: FrozenDateTimeFactory,
 ) -> None:
-    """Test the warnings stored for another area aren't compared with."""
+    """Test the last event and the warnings of another area aren't restored."""
     mock_restore_cache_with_extra_data(
         hass,
         (
             (
-                State(ENTITY_ID, STATE_UNKNOWN),
+                State(ENTITY_ID, "2026-01-01T11:00:00.000+00:00"),
                 {
-                    "last_event_type": None,
-                    "last_event_attributes": None,
+                    "last_event_type": "issued",
+                    "last_event_attributes": NEW_ALERT,
                     "area": [
                         mock_config_entry.data[CONF_COUNTRY],
                         f"Not {mock_config_entry.data[CONF_PROVINCE]}",
@@ -233,4 +243,8 @@ async def test_another_area_starts_again(
     )
     await _setup(hass, mock_config_entry)
 
+    state = hass.states.get(ENTITY_ID)
+    assert state.state == STATE_UNKNOWN
+    assert state.attributes["event_type"] is None
+    assert "headline" not in state.attributes
     assert await _update(hass, freezer) == []

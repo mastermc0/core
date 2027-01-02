@@ -8,6 +8,7 @@ from meteoalarmapi import AlertTracker
 from homeassistant.components.event import EventEntity, EventExtraStoredData
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.restore_state import ExtraStoredData
 
 from .coordinator import MeteoAlarmConfigEntry, MeteoAlarmCoordinator, monitored_area
 from .entity import MeteoAlarmEntity
@@ -48,17 +49,23 @@ class MeteoAlarmWarningEvent(MeteoAlarmEntity, EventEntity):
         self._tracker = AlertTracker()
 
     @override
+    async def async_get_last_extra_data(self) -> ExtraStoredData | None:
+        """Return the stored event and warnings, unless they're for another area."""
+        extra_data = await super().async_get_last_extra_data()
+        if extra_data is None or extra_data.as_dict().get("area") != self._area:
+            return None
+        return extra_data
+
+    @override
     async def async_added_to_hass(self) -> None:
         """Restore the known warnings, or start from the current ones."""
         await super().async_added_to_hass()
-        if (
-            (extra_data := await self.async_get_last_extra_data())
-            and (stored := extra_data.as_dict()).get("area") == self._area
-            and stored["warnings"] is not None
-        ):
+        if (extra_data := await self.async_get_last_extra_data()) and (
+            warnings := extra_data.as_dict()["warnings"]
+        ) is not None:
             # What changed in the meantime fires at the next update, as
             # automations may not be running yet
-            self._tracker = AlertTracker(stored["warnings"])
+            self._tracker = AlertTracker(warnings)
         else:
             self._tracker.update(self.coordinator.current_alerts())
 

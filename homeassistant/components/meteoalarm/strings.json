@@ -29,7 +29,7 @@
         }
       },
       "reconfigure": {
-        "description": "Change the location or region to get weather warnings for. The sensor stays the same.",
+        "description": "Change the location or region to get weather warnings for. The entities stay the same.",
         "menu_options": {
           "location": "[%key:component::meteoalarm::config::step::user::menu_options::location%]",
           "region": "[%key:component::meteoalarm::config::step::user::menu_options::region%]"

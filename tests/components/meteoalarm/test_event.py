@@ -15,14 +15,8 @@ from pytest_homeassistant.common import (
 )
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.components.meteoalarm.const import CONF_PROVINCE
 from homeassistant.components.meteoalarm.coordinator import SCAN_INTERVAL
-from homeassistant.const import (
-    CONF_COUNTRY,
-    EVENT_STATE_CHANGED,
-    STATE_UNAVAILABLE,
-    STATE_UNKNOWN,
-)
+from homeassistant.const import EVENT_STATE_CHANGED, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 
@@ -215,13 +209,27 @@ async def test_restart(
     assert await _update(hass, freezer) == [("issued", "3")]
 
 
-async def test_another_area_starts_again(
+@pytest.mark.parametrize(
+    "stored",
+    [
+        pytest.param(
+            {
+                "area": ["netherlands", "Another province", None, None],
+                "warnings": [NEW_ALERT],
+            },
+            id="another_area",
+        ),
+        pytest.param({}, id="another_entity"),
+    ],
+)
+async def test_other_stored_data_is_ignored(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     mock_meteoalert: MagicMock,
     freezer: FrozenDateTimeFactory,
+    stored: dict[str, Any],
 ) -> None:
-    """Test the last event and the warnings of another area aren't restored."""
+    """Test data of another area, or of an entity that had the ID, isn't restored."""
     mock_restore_cache_with_extra_data(
         hass,
         (
@@ -230,13 +238,7 @@ async def test_another_area_starts_again(
                 {
                     "last_event_type": "issued",
                     "last_event_attributes": NEW_ALERT,
-                    "area": [
-                        mock_config_entry.data[CONF_COUNTRY],
-                        f"Not {mock_config_entry.data[CONF_PROVINCE]}",
-                        None,
-                        None,
-                    ],
-                    "warnings": [NEW_ALERT],
+                    **stored,
                 },
             ),
         ),
